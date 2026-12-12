@@ -1,0 +1,38 @@
+.root {
+    -fx-background-color: #f4f3ec;
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 15px;
+}
+.label { -fx-text-fill: #203545; }
+.title, .logo, .identity, .status, .button { -fx-font-weight: bold; }
+.title { -fx-font-size: 36px; }
+.logo { -fx-font-size: 56px; -fx-text-fill: #087467; }
+.identity { -fx-font-size: 28px; }
+.status { -fx-text-fill: #166459; -fx-text-alignment: center; -fx-min-height: 27px; }
+.text-field {
+    -fx-background-color: white;
+    -fx-border-color: #c2cec9;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-padding: 11;
+}
+.text-field:focused { -fx-border-color: #087467; }
+.button {
+    -fx-background-color: #087467;
+    -fx-background-radius: 10;
+    -fx-text-fill: white;
+    -fx-padding: 12 22;
+    -fx-cursor: hand;
+}
+.button:hover { -fx-background-color: #05574d; }
+.button:focused { -fx-effect: dropshadow(gaussian, #8cc9bd, 6, 0.5, 0, 0); }
+.cell-button {
+    -fx-font-size: 56px;
+    -fx-padding: 0;
+    -fx-background-color: white;
+    -fx-text-fill: #087467;
+}
+.cell-button:disabled { -fx-opacity: 1; -fx-background-color: #e5e9e4; }
+.cell-button:hover, .cell-button:armed { -fx-background-color: #cdf1e6; }
+.leave { -fx-background-color: transparent; -fx-text-fill: #435866; }
+.leave:hover { -fx-background-color: #dde4df; }

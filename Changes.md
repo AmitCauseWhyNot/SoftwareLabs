@@ -23,3 +23,10 @@
 
 - Removed the Lab1 and Lab2 directories from the shared main working tree after verifying that their exact current snapshots are preserved on the corresponding lab branches. This prepares main as the starting point for independent future labs without changing assignment code or rewriting history.
 - Added BRANCHES.md with the branch layout, switching commands, and instructions for starting each new lab from main. Used a separate tracked document because the existing ignore rules exclude README.md.
+
+## Lab 7
+- Adapted the client, server and entities modules from https://github.com/DorKovachi/OCSFwarningApp (c20855b) with the original OCSF sources. Added the assignment and design-pattern slides to keep the requirements beside the implementation.
+- Added game and socket tests for turn ownership, illegal moves, victory, draws, stale requests, a full game and replacement players.
+- Made the server assign marks and starting turns independently and validate moves against a versioned board so clients cannot overwrite each other's moves.
+- Connected the JavaFX address form and game board to OCSF via EventBus. Each client receives its own mark and displays the shared game state on the JavaFX thread.
+- Configured Maven to package client.jar and server.jar with their dependencies for standalone use. The client includes Windows JavaFX libraries.
