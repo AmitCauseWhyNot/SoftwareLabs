@@ -35,3 +35,6 @@
 - Changed both defaults to TCP 7300 to avoid conflicts with the previous server. Added a copyable address list on double-click, labeled the Tailscale interface, and let the JavaFX client accept a pasted host and port.
 - Added a ten-second login deadline and specific connection errors so players can retry, and limited deserialization in each executable to the expected game message when no JVM filter is already configured.
 - Rebuilt the Windows client and server JARs and added START-HERE.txt with separate host and guest steps, connection checks and an optional private TCP forward for restrictive networks.
+- Added tests for invitation parsing, encrypted frames, direction checks and altered or malformed data to protect games carried by a shared relay.
+- Added private L7 invites and an encrypted MQTT relay over TLS so the guest can join from another network without configuring a VPN or router. Packaged Eclipse Paho in both JARs, retained direct play and carried OCSF through loopback sockets.
+- Grouped small serialization writes before forwarding them to reduce move latency, disabled the unused port for invite joins and replaced the VPN guide with host and guest startup instructions.

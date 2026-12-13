@@ -3,9 +3,11 @@ package il.cshaifasweng.OCSFMediatorExample.client;
 import il.cshaifasweng.OCSFMediatorExample.entities.Move;
 import il.cshaifasweng.OCSFMediatorExample.entities.State;
 import il.cshaifasweng.OCSFMediatorExample.entities.Endpoint;
+import il.cshaifasweng.OCSFMediatorExample.entities.Invite;
 import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
@@ -54,7 +56,9 @@ public class App extends Application {
         identity.getStyleClass().add("identity");
         connect.setMaxWidth(Double.MAX_VALUE);
         connect.setDefaultButton(true);
-        timeout.setOnFinished(event -> showLogin("Connection timed out. Check Tailscale and the server firewall."));
+        port.disableProperty().bind(host.disabledProperty().or(Bindings.createBooleanBinding(
+                () -> host.getText().strip().startsWith("L7-"), host.textProperty())));
+        timeout.setOnFinished(event -> showLogin("Connection timed out. Check the server or request a new invite."));
         connect.setOnAction(event -> connect());
         showLogin("");
         Scene scene = new Scene(new StackPane(root), 440, 590);
@@ -75,35 +79,39 @@ public class App extends Application {
         Label logo = new Label("X   O");
         logo.getStyleClass().add("logo");
         port.setPrefColumnCount(5);
-        VBox address = new VBox(6, new Label("Server address"), host);
+        VBox address = new VBox(6, new Label("Invite or server address"), host);
         HBox.setHgrow(address, Priority.ALWAYS);
         HBox form = new HBox(12, address, new VBox(6, new Label("Port"), port));
         status.setText(reason);
         status.setWrapText(true);
         host.setDisable(false);
-        port.setDisable(false);
         connect.setDisable(false);
-        Label hint = new Label("On the server PC, keep 127.0.0.1. On the other PC, paste the server's Tailscale address and port.");
+        Label hint = new Label("Hosting? Keep 127.0.0.1. Joining a friend? Replace it with their L7- invite. The port is ignored for invites.");
         hint.setWrapText(true);
         hint.setMaxWidth(336);
         root.getChildren().setAll(logo, title, hint, form, connect, status);
     }
 
     private void connect() {
-        Endpoint endpoint;
+        String address = host.getText().strip();
+        boolean online = address.regionMatches(true, 0, "L7-", 0, 3);
         try {
-            endpoint = Endpoint.parse(host.getText(), port.getText());
+            if (online) {
+                client = new SimpleClient(Invite.parse(address));
+            } else {
+                Endpoint endpoint = Endpoint.parse(address, port.getText());
+                host.setText(endpoint.host());
+                port.setText(Integer.toString(endpoint.port()));
+                client = new SimpleClient(endpoint.host(), endpoint.port());
+            }
         } catch (IllegalArgumentException e) {
             status.setText(e.getMessage());
             return;
         }
-        host.setText(endpoint.host());
-        port.setText(Integer.toString(endpoint.port()));
         host.setDisable(true);
-        port.setDisable(true);
         connect.setDisable(true);
         status.setText("Connecting…");
-        client = new SimpleClient(endpoint.host(), endpoint.port());
+        timeout.setDuration(Duration.seconds(online ? 18 : 10));
         timeout.playFromStart();
         CompletableFuture.runAsync(client::connect);
     }

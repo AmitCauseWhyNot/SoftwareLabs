@@ -2,6 +2,8 @@ package il.cshaifasweng.OCSFMediatorExample.client;
 
 import il.cshaifasweng.OCSFMediatorExample.client.ocsf.AbstractClient;
 import il.cshaifasweng.OCSFMediatorExample.entities.State;
+import il.cshaifasweng.OCSFMediatorExample.entities.Invite;
+import il.cshaifasweng.OCSFMediatorExample.entities.Relay;
 import org.greenrobot.eventbus.EventBus;
 import java.io.IOException;
 import java.net.ConnectException;
@@ -10,20 +12,33 @@ import java.net.UnknownHostException;
 final class SimpleClient extends AbstractClient {
     record Update(SimpleClient source, State state, String error) {}
 
-    SimpleClient(String host, int port) { super(host, port); }
+    private final Invite invite;
+
+    SimpleClient(String host, int port) {
+        super(host, port);
+        invite = null;
+    }
+
+    SimpleClient(Invite invite) {
+        super("127.0.0.1", 0);
+        this.invite = invite;
+    }
 
     private volatile boolean cancelled;
 
     void connect() {
         try {
+            if (invite != null) setPort(Relay.join(invite));
+            if (cancelled) return;
             openConnection();
             if (cancelled) disconnect();
         } catch (UnknownHostException e) {
-            failed("Server name not found. Try the server's Tailscale IP.");
+            failed("Server name not found. Check the address.");
         } catch (ConnectException e) {
             failed("Cannot connect. Check that server.jar is running on this port.");
         } catch (IOException e) {
-            failed("Cannot connect. Check the server address and port.");
+            failed(invite == null ? "Cannot connect. Check the server address and port."
+                    : "Online connection failed. Check the invite and try again.");
         }
     }
 
