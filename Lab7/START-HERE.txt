@@ -1,0 +1,56 @@
+Lab 7 | Tic Tac Toe on two Windows PCs
+======================================
+Use 64-bit Windows (x64) with Java 17 or newer on both PCs. Java 21 is tested.
+Extract the ZIP before starting. Use the new client.jar on both PCs.
+Only the host needs server.jar. Run one server and one client per player.
+
+Connect the PCs
+---------------
+1. Start Tailscale on both PCs. Get it at https://tailscale.com/download/windows
+2. If both PCs are yours, sign in to the same Tailscale network on both.
+   If another person owns PC 2, have them use their own account. On PC 1,
+   open https://login.tailscale.com/admin/machines and choose the host PC's
+   menu > Share. Send a single-use link privately and have them accept it.
+   Share only with a trusted player. Sharing a machine can give access to
+   other services on it. Revoke the share from the same menu after the game.
+3. Confirm that PC 2 can see the host in Tailscale. No router changes needed.
+
+Play
+----
+1. PC 1 (host) opens server.jar and leaves it running. Use Copy address
+   on the Tailscale row and give PC 2 that address, including the port.
+2. PC 1 opens client.jar. Keep 127.0.0.1 and port 7300. Click Connect.
+   The board should say "Waiting for another player...".
+3. PC 2 opens client.jar. Replace 127.0.0.1 in Server address with the
+   copied address (including :7300) and click Connect. If PC 2's Tailscale
+   app shows a different IP for the host, use that IP and port 7300.
+4. The server assigns X, O and the starting turn. To play again, one player
+   clicks Disconnect and then Connect. Close the server when finished.
+
+If double-click fails, open PowerShell in the extracted folder. Run
+java -version to check Java. Start java -jar server.jar on PC 1 and
+java -jar client.jar in a separate terminal on each PC.
+
+If PC 2 cannot join
+-------------------
+* 127.0.0.1 always means the PC you're using. Check the Tailscale row again.
+  If it is missing, connect Tailscale and restart server.jar.
+* On PC 2, replace HOST_IP with PC 1's Tailscale IPv4 in PowerShell:
+    tailscale ping HOST_IP
+    Test-NetConnection HOST_IP -Port 7300
+  If the ping fails, check the share and both Tailscale connections.
+  If TcpTestSucceeded is False, check that server.jar is still running
+  and that Tailscale access rules and the host firewall allow the game.
+* If the host firewall blocks the game, a temporary private TCP forward
+  is an option. On PC 1, with the game running, open another terminal:
+    tailscale serve --tcp=7301 tcp://localhost:7300
+  Keep it open. On PC 2 enter just the host's Tailscale IP, set Port to
+  7301 and connect. PC 1 stays on 7300. Stop the forward with Ctrl+C.
+  Keep the firewall on. Avoid forwarding the game on a public router.
+* If port 7300 is busy, close the duplicate game server or choose another
+  port, e.g. java -jar server.jar 7400. Use that port in both clients.
+
+Tailscale instructions
+https://tailscale.com/docs/how-to/connect-to-devices
+https://tailscale.com/docs/features/sharing
+https://tailscale.com/docs/reference/tailscale-cli/serve

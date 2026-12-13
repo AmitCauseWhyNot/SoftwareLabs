@@ -4,6 +4,7 @@ import il.cshaifasweng.OCSFMediatorExample.entities.Move;
 import il.cshaifasweng.OCSFMediatorExample.entities.State;
 import il.cshaifasweng.OCSFMediatorExample.server.ocsf.AbstractServer;
 import il.cshaifasweng.OCSFMediatorExample.server.ocsf.ConnectionToClient;
+import il.cshaifasweng.OCSFMediatorExample.server.ocsf.GameConnectionFactory;
 import java.io.IOException;
 import java.util.concurrent.ThreadLocalRandom;
 
@@ -12,7 +13,10 @@ public final class SimpleServer extends AbstractServer {
     private Game game;
     private long version;
 
-    public SimpleServer(int port) { super(port); }
+    public SimpleServer(int port) {
+        super(port);
+        setConnectionFactory(new GameConnectionFactory());
+    }
 
     @Override
     protected synchronized void clientConnected(ConnectionToClient client) {

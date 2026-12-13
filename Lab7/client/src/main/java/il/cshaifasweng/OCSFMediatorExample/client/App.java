@@ -2,6 +2,8 @@ package il.cshaifasweng.OCSFMediatorExample.client;
 
 import il.cshaifasweng.OCSFMediatorExample.entities.Move;
 import il.cshaifasweng.OCSFMediatorExample.entities.State;
+import il.cshaifasweng.OCSFMediatorExample.entities.Endpoint;
+import javafx.animation.PauseTransition;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
@@ -9,6 +11,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.*;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 import org.greenrobot.eventbus.EventBus;
 import org.greenrobot.eventbus.Subscribe;
 
@@ -17,7 +20,8 @@ import java.util.concurrent.CompletableFuture;
 
 public class App extends Application {
     private final TextField host = new TextField("127.0.0.1");
-    private final TextField port = new TextField("3000");
+    private final TextField port = new TextField(Integer.toString(Endpoint.DEFAULT_PORT));
+    private final PauseTransition timeout = new PauseTransition(Duration.seconds(10));
     private final Label status = new Label();
     private final Label identity = new Label();
     private final Button[] cells = new Button[9];
@@ -50,6 +54,7 @@ public class App extends Application {
         identity.getStyleClass().add("identity");
         connect.setMaxWidth(Double.MAX_VALUE);
         connect.setDefaultButton(true);
+        timeout.setOnFinished(event -> showLogin("Connection timed out. Check Tailscale and the server firewall."));
         connect.setOnAction(event -> connect());
         showLogin("");
         Scene scene = new Scene(new StackPane(root), 440, 590);
@@ -61,6 +66,7 @@ public class App extends Application {
     }
 
     private void showLogin(String reason) {
+        timeout.stop();
         if (client != null) client.disconnect();
         client = null;
         state = null;
@@ -74,38 +80,39 @@ public class App extends Application {
         HBox form = new HBox(12, address, new VBox(6, new Label("Port"), port));
         status.setText(reason);
         status.setWrapText(true);
+        host.setDisable(false);
+        port.setDisable(false);
         connect.setDisable(false);
-        root.getChildren().setAll(logo, title, form, connect, status);
+        Label hint = new Label("On the server PC, keep 127.0.0.1. On the other PC, paste the server's Tailscale address and port.");
+        hint.setWrapText(true);
+        hint.setMaxWidth(336);
+        root.getChildren().setAll(logo, title, hint, form, connect, status);
     }
 
     private void connect() {
-        String address = host.getText().strip();
-        if (address.isEmpty() || address.matches(".*\\s.*")) {
-            status.setText("Enter the server address.");
-            return;
-        }
-        int number;
+        Endpoint endpoint;
         try {
-            number = Integer.parseInt(port.getText().strip());
-            if (number < 3000 || number > 65535) throw new NumberFormatException();
-        } catch (NumberFormatException e) {
-            status.setText("Choose a port from 3000 to 65535.");
+            endpoint = Endpoint.parse(host.getText(), port.getText());
+        } catch (IllegalArgumentException e) {
+            status.setText(e.getMessage());
             return;
         }
+        host.setText(endpoint.host());
+        port.setText(Integer.toString(endpoint.port()));
+        host.setDisable(true);
+        port.setDisable(true);
         connect.setDisable(true);
         status.setText("Connecting…");
-        SimpleClient connection = new SimpleClient(address, number);
-        client = connection;
-        CompletableFuture.runAsync(() -> {
-            try { connection.openConnection(); }
-            catch (IOException e) { connection.failed("Cannot connect. Check the address and port."); }
-        });
+        client = new SimpleClient(endpoint.host(), endpoint.port());
+        timeout.playFromStart();
+        CompletableFuture.runAsync(client::connect);
     }
 
     @Subscribe
     public void onUpdate(SimpleClient.Update update) {
         Platform.runLater(() -> {
             if (client != update.source()) return;
+            timeout.stop();
             if (update.error() != null) {
                 showLogin(update.error());
             } else if (update.state().result() == 'F') {

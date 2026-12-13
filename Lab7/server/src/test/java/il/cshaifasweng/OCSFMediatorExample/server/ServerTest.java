@@ -24,6 +24,29 @@ class ServerTest {
         public void close() throws IOException { socket.close(); }
     }
 
+    @Test void stillAcceptsPlayersAfterPortChecksAndStalledHandshakes() throws Exception {
+        int port;
+        try (ServerSocket probe = new ServerSocket(0)) { port = probe.getLocalPort(); }
+        SimpleServer server = new SimpleServer(port);
+        server.listen();
+        try {
+            try (Socket check = new Socket("127.0.0.1", port)) { }
+            try (Socket invalid = new Socket("127.0.0.1", port)) {
+                invalid.getOutputStream().write(new byte[]{1, 2, 3, 4});
+            }
+            try (Socket stalled = new Socket("127.0.0.1", port)) {
+                stalled.setSoTimeout(8000);
+                assertEquals(-1, stalled.getInputStream().read());
+            }
+            try (Player a = new Player(port)) {
+                assertEquals('-', a.read().turn());
+                try (Player b = new Player(port)) {
+                    assertNotEquals(a.read().mark(), b.read().mark());
+                }
+            }
+        } finally { server.close(); }
+    }
+
     @Test void coordinatesPlayersAndReplacesDisconnectedPeer() throws Exception {
         int port;
         try (ServerSocket probe = new ServerSocket(0)) { port = probe.getLocalPort(); }

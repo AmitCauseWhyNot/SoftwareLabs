@@ -30,3 +30,8 @@
 - Made the server assign marks and starting turns independently and validate moves against a versioned board so clients cannot overwrite each other's moves.
 - Connected the JavaFX address form and game board to OCSF via EventBus. Each client receives its own mark and displays the shared game state on the JavaFX thread.
 - Configured Maven to package client.jar and server.jar with their dependencies for standalone use. The client includes Windows JavaFX libraries.
+- Added regression tests for pasted connection details and for interrupted, invalid and stalled handshakes so a connection check cannot silently disable the game.
+- Isolated failed OCSF handshakes in a connection factory and closed silent sockets after five seconds so the listener can accept the next player. The framework sources remain unchanged.
+- Changed both defaults to TCP 7300 to avoid conflicts with the previous server. Added a copyable address list on double-click, labeled the Tailscale interface, and let the JavaFX client accept a pasted host and port.
+- Added a ten-second login deadline and specific connection errors so players can retry, and limited deserialization in each executable to the expected game message when no JVM filter is already configured.
+- Rebuilt the Windows client and server JARs and added START-HERE.txt with separate host and guest steps, connection checks and an optional private TCP forward for restrictive networks.
