@@ -1,0 +1,23 @@
+Lab 8 - University courses
+
+Run with Java 17+ and MySQL 8 on localhost:3306.
+Extract the ZIP, open a terminal in its folder and run:
+
+    java -jar Lab8.jar
+
+Enter the MySQL password when prompted. The user defaults to root.
+Set LAB8_DB_USER to use a different account. For a non-interactive run
+set LAB8_DB_PASSWORD in the process environment.
+
+Use a dedicated myFirstDataBase schema. The program can create it if
+the account has permission. Otherwise create it first and grant access.
+Hibernate creates or updates the tables. With no lecturers or students,
+the program inserts sample records. Later runs report the stored data.
+
+Build from the Lab8 folder with JDK 17+ and Maven 3.9:
+
+    mvn clean package
+    java -jar target/Lab8.jar
+
+Tests use an isolated H2 database. The executable includes its libraries,
+Java sources under src/main/java, and hibernate.properties at the root.

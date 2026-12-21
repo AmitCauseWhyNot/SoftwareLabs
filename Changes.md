@@ -1,5 +1,17 @@
 # Changes
 
+## Lab 8
+
+- Kept the assignment and both Hibernate handouts in Lab8 so the implementation and submission requirements stay together.
+- Added JUnit tests with a disposable H2 database to verify saved relationships, report content, repeat runs and rollback after a failed lesson insert.
+- Mapped students, lecturers, courses and lessons with Hibernate 5. A join table stores enrollments, and required foreign keys link each course to its lecturer and each lesson to its course.
+- Added a transactional sample and four console reports. The application reads the stored records after flushing and avoids reseeding an occupied database.
+- Configured MySQL 8 for myFirstDataBase with UTC and runtime credentials so users can supply their own password without rebuilding. Maven packages dependencies and Java sources in one runnable JAR.
+- Added terminal and build instructions and a Hebrew report covering the student and lecturer fields, relationship mappings and all four reports from MySQL. Packaged the report and executable outside Git and verified the extracted JAR against MySQL 8.4.8, including repeated runs and rejected credentials.
+- Matched the submission ZIP and PDF names to the author order in previous labs. Kept the personalized report outside Git and verified that the final ZIP contains only that report and the tested JAR with all five Java sources.
+
+## Earlier labs
+
 - Added `AGENTS.md` to preserve the project's assignment workflow: full PDF review, staged planning, tests written before execution, iterative implementation and change documentation, and approval before committing or publishing changes.
 - Recorded instructions to check upstream periodically, pull only when the branch is not ahead and local changes can be preserved, and ask the user about encountered instructions targeting the assistant.
 - Removed the previous Lab1 implementation, tests, documentation, and generated archive to rebuild the assignment using the installed Ponytail skill.
