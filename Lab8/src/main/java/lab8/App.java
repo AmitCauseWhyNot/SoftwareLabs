@@ -42,9 +42,11 @@ public class App {
         try (Session session = db.openSession()) {
             var transaction = session.beginTransaction();
             try {
+                // A lesson needs a course and a course needs a lecturer, so two checks suffice.
                 if (session.createQuery("from Lecturer", Lecturer.class).setMaxResults(1).list().isEmpty()
                         && session.createQuery("from Student", Student.class).setMaxResults(1).list().isEmpty()) {
                     seed(session);
+                    // Write pending enrollments, then load the reports from the database.
                     session.flush();
                     session.clear();
                 }
@@ -92,6 +94,7 @@ public class App {
 
     private static String report(Session session) {
         Formatter out = new Formatter();
+        // Fetch lessons and enrollments separately to avoid multiplying rows for each course.
         var courses = session.createQuery("""
                 select distinct c from Course c join fetch c.lecturer
                 left join fetch c.lessons order by c.code""", Course.class).list();

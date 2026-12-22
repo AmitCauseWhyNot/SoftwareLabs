@@ -9,6 +9,9 @@
 - Configured MySQL 8 for myFirstDataBase with UTC and runtime credentials so users can supply their own password without rebuilding. Maven packages dependencies and Java sources in one runnable JAR.
 - Added terminal and build instructions and a Hebrew report covering the student and lecturer fields, relationship mappings and all four reports from MySQL. Packaged the report and executable outside Git and verified the extracted JAR against MySQL 8.4.8, including repeated runs and rejected credentials.
 - Matched the submission ZIP and PDF names to the author order in previous labs. Kept the personalized report outside Git and verified that the final ZIP contains only that report and the tested JAR with all five Java sources.
+- Documented why the sample checks two tables, why the session is cleared after flushing, and why the reports fetch lessons and enrollments separately.
+- Rewrote the report to follow the course forum guidance. It now links to the public Lab8 directory, explains the mappings and includes the captured MySQL run and selectable copies of all five application classes, Hibernate settings and Maven build file. Only the local submission identifies the authors.
+- Rebuilt the JAR with the documented sources and packaged it alongside the revised PDF. Checked that the PDF listings match the files and that running the extracted JAR produces the same reports without duplicate records.
 
 ## Earlier labs
 
